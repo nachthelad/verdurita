@@ -4,22 +4,14 @@ const withBundleAnalyzer = require("@next/bundle-analyzer")({
   enabled: process.env.ANALYZE === "true",
 });
 
-const withPWA = require("@ducanh2912/next-pwa").default({
-  dest: "public",
-  cacheOnFrontEndNav: true,
-  aggressiveFrontEndNavCaching: true,
-  reloadOnOnline: true,
-  swcMinify: true,
-  disable: false,
-  workboxOptions: {
-    disableDevLogs: true,
-  },
-});
-
 const nextConfig = {
   reactStrictMode: true,
   async headers() {
     return [
+      {
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache" }],
+      },
       {
         source: "/(.*)",
         headers: [
@@ -60,4 +52,13 @@ const nextConfig = {
   },
 };
 
-module.exports = withBundleAnalyzer(withPWA(nextConfig));
+module.exports = async () => {
+  const { default: withSerwist } = await import("@serwist/next");
+  const withPWA = withSerwist({
+    swSrc: "service-worker/index.ts",
+    swDest: "public/sw.js",
+    disable: process.env.NODE_ENV === "development",
+    reloadOnOnline: true,
+  });
+  return withBundleAnalyzer(withPWA(nextConfig));
+};

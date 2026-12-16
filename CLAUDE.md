@@ -53,7 +53,7 @@ MUI v5 + Emotion + styled-components. Theme accessed via `useThemeMode()` from `
 
 ### PWA
 
-Configured via `@ducanh2912/next-pwa` in `next.config.js`. Service worker files are generated into `public/` on build (`sw.js`, `workbox-*.js`) — these are gitignored.
+Serwist builds `service-worker/index.ts` into the gitignored `public/sw.js`. Keep the worker URL and manifest identity unchanged for installed apps. The worker caches the app shell, not API responses with exchange rates.
 
 ## Code conventions
 
