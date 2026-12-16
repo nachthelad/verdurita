@@ -1,6 +1,11 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import axios from "axios";
 import { rateLimit } from "@/utils/rateLimit";
+import {
+  compareQuotes,
+  formatBinanceQuote,
+  roundQuote,
+} from "@/utils/currencyQuotes";
 
 import { API_URLS } from "@/constants";
 import { fetchBinancePrices } from "./binance-rate";
@@ -10,20 +15,6 @@ const {
   REAL: API_REAL_URL,
   EURO: API_EURO_URL,
 } = API_URLS;
-
-const ordenMonedas = [
-  "Dólar Blue",
-  "Dólar Oficial",
-  "Dólar Tarjeta",
-  "Dólar Bolsa",
-  "Dólar Cripto",
-  "Dólar Binance P2P",
-  "Dólar CCL",
-  "Dólar Mayorista",
-  "Euro Blue",
-  "Euro Oficial",
-  "Real Brasileño",
-];
 
 export default async function handler(
   req: NextApiRequest,
@@ -46,7 +37,9 @@ export default async function handler(
         axios.get(API_DOLAR_URL),
         axios.get(API_REAL_URL),
         axios.get(API_EURO_URL),
-        fetchBinancePrices().catch(() => null),
+        req.query.includeBinance === "0"
+          ? Promise.resolve(null)
+          : fetchBinancePrices().catch(() => null),
       ]);
 
     // Procesamiento de datos con validación
@@ -121,26 +114,15 @@ export default async function handler(
       nombre: "Euro Blue",
     };
 
-    const datosBinance =
-      binancePrice?.compra || binancePrice?.venta
-        ? [
-            {
-              moneda: "USD",
-              nombre: "Dólar Binance P2P",
-              casa: "binance",
-              compra: binancePrice?.compra ?? binancePrice?.venta ?? 0,
-              venta: binancePrice?.venta ?? binancePrice?.compra ?? 0,
-              promedio: 0, // recalculated below in .map()
-            },
-          ]
-        : [];
+    const datosBinance = binancePrice
+      ? formatBinanceQuote(binancePrice)
+      : undefined;
 
     const datosProcesados = [
       ...datosDolar,
       ...datosReal,
       datosEuroOficial,
       datosEuroBlue,
-      ...datosBinance,
     ]
       .filter(
         (moneda) =>
@@ -150,25 +132,22 @@ export default async function handler(
       )
       .map((moneda) => ({
         ...moneda,
-        promedio: Number(((moneda.compra + moneda.venta) / 2).toFixed(2)),
-        compra: Number(moneda.compra.toFixed(2)),
-        venta: Number(moneda.venta.toFixed(2)),
-      }))
-      .sort((a, b) => {
-        const indexA = ordenMonedas.indexOf(a.nombre);
-        const indexB = ordenMonedas.indexOf(b.nombre);
-        return (
-          (indexA === -1 ? ordenMonedas.length : indexA) -
-          (indexB === -1 ? ordenMonedas.length : indexB)
-        );
-      });
+        promedio: roundQuote((moneda.compra + moneda.venta) / 2),
+        compra: roundQuote(moneda.compra),
+        venta: roundQuote(moneda.venta),
+      }));
+
+    const quotes = datosBinance
+      ? [...datosProcesados, datosBinance]
+      : datosProcesados;
+    quotes.sort(compareQuotes);
 
     // Set cache headers
     res.setHeader(
       "Cache-Control",
       "public, s-maxage=60, stale-while-revalidate=300",
     );
-    res.status(200).json(datosProcesados);
+    res.status(200).json(quotes);
   } catch (error) {
     console.error("Hubo un error al cargar los datos", error);
     res.status(500).json({ error: "Hubo un error al cargar los datos" });

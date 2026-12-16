@@ -1,5 +1,6 @@
 import CardItem from "@/core/components/CardItem";
 import QuoteOrganizer from "@/core/components/QuoteOrganizer";
+import { DEFAULT_LOCAL_SOURCE, LOCAL_PESO } from "@/utils/currencyConversion";
 import { Moneda } from "@/types/moneda";
 import FilterAltOffIcon from "@mui/icons-material/FilterAltOff";
 import TuneIcon from "@mui/icons-material/Tune";
@@ -12,14 +13,13 @@ import {
   Grid,
   Button,
   Typography,
-  Tabs,
-  Tab,
   Container,
   Paper,
   IconButton,
   Tooltip,
 } from "@mui/material";
 import RefreshPrompt from "../RefreshPrompt";
+import SegmentedTabs from "../SegmentedTabs";
 import Footer from "./../Footer/index";
 import { useMemo, useState } from "react";
 import InternationalCalculator from "../InternationalCalculator";
@@ -46,8 +46,9 @@ export default function MainContainer({
   );
   const { mode, toggleTheme } = useThemeMode();
   const [tabValue, setTabValue] = useState(0);
-  const [calculatorSource, setCalculatorSource] = useState("Dolar Blue");
-  const [calculatorTarget, setCalculatorTarget] = useState("Peso Argentino");
+  const [calculatorSource, setCalculatorSource] =
+    useState(DEFAULT_LOCAL_SOURCE);
+  const [calculatorTarget, setCalculatorTarget] = useState(LOCAL_PESO);
   const [organizerOpen, setOrganizerOpen] = useState(false);
   const quoteNames = useMemo(
     () => resultadosFiltrados.map((moneda) => moneda.nombre),
@@ -64,13 +65,9 @@ export default function MainContainer({
       .filter((moneda): moneda is Moneda => !!moneda);
   }, [resultadosFiltrados, visible]);
 
-  const handleTabChange = (_event: React.SyntheticEvent, newValue: number) => {
-    setTabValue(newValue);
-  };
-
   const handleCardClick = (moneda: string) => {
     setCalculatorSource(moneda);
-    setCalculatorTarget("Peso Argentino");
+    setCalculatorTarget(LOCAL_PESO);
     setTabValue(1); // Switch to Calculator Tab
   };
 
@@ -149,55 +146,26 @@ export default function MainContainer({
               md={4}
               sx={{ display: "flex", justifyContent: "center" }}
             >
-              <Tabs
+              <SegmentedTabs
+                label="Vista principal"
                 value={tabValue}
-                onChange={handleTabChange}
-                variant={isMobile ? "fullWidth" : "standard"}
-                sx={{
-                  backgroundColor: "background.default",
-                  borderRadius: "50px",
-                  padding: "4px",
-                  width: isMobile ? "100%" : "auto",
-                  "& .MuiTabs-indicator": {
-                    display: "none",
+                onChange={setTabValue}
+                fullWidthOnMobile
+                options={[
+                  {
+                    label: "Cotizaciones",
+                    value: 0,
+                    id: "quotes-tab",
+                    panelId: "quotes-panel",
                   },
-                }}
-              >
-                <Tab
-                  label="Cotizaciones"
-                  sx={{
-                    borderRadius: "40px",
-                    color: "text.secondary",
-                    zIndex: 1,
-                    minHeight: "40px",
-                    px: 4,
-                    textTransform: "none",
-                    fontWeight: 600,
-                    "&.Mui-selected": {
-                      backgroundColor: "white",
-                      color: "primary.main",
-                      boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
-                    },
-                  }}
-                />
-                <Tab
-                  label="Calculadora"
-                  sx={{
-                    borderRadius: "40px",
-                    color: "text.secondary",
-                    zIndex: 1,
-                    minHeight: "40px",
-                    px: 4,
-                    textTransform: "none",
-                    fontWeight: 600,
-                    "&.Mui-selected": {
-                      backgroundColor: "white",
-                      color: "primary.main",
-                      boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
-                    },
-                  }}
-                />
-              </Tabs>
+                  {
+                    label: "Calculadora",
+                    value: 1,
+                    id: "calculator-tab",
+                    panelId: "calculator-panel",
+                  },
+                ]}
+              />
             </Grid>
 
             {/* Header actions on desktop */}
@@ -243,7 +211,12 @@ export default function MainContainer({
         <RefreshPrompt refreshData={refreshData} isLoading={loadingData} />
 
         {/* Tab 0: Cotizaciones List */}
-        <div role="tabpanel" hidden={tabValue !== 0}>
+        <div
+          id="quotes-panel"
+          role="tabpanel"
+          aria-labelledby="quotes-tab"
+          hidden={tabValue !== 0}
+        >
           {tabValue === 0 && (
             <Box>
               {visibleQuotes.length > 0 ? (
@@ -310,7 +283,12 @@ export default function MainContainer({
         </div>
 
         {/* Tab 1: Calculator */}
-        <div role="tabpanel" hidden={tabValue !== 1}>
+        <div
+          id="calculator-panel"
+          role="tabpanel"
+          aria-labelledby="calculator-tab"
+          hidden={tabValue !== 1}
+        >
           {tabValue === 1 && (
             <Box
               sx={{ marginTop: 2, display: "flex", justifyContent: "center" }}

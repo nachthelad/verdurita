@@ -1,5 +1,8 @@
 import { Moneda } from "@/types/moneda";
 
+export const DEFAULT_LOCAL_SOURCE = "Dólar Blue";
+export const LOCAL_PESO = "Peso Argentino";
+
 /**
  * Converts an amount from a source currency to a target currency using international rates.
  * @param amount The amount to convert

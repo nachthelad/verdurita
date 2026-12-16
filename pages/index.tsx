@@ -1,53 +1,35 @@
 import CustomHead from "@/core/components/CustomHead";
 import MainContainer from "@/core/components/MainContainer";
 import Layout from "@/core/components/Layout";
-import { useState, useCallback, useMemo, useEffect } from "react";
-import { Moneda } from "@/types/moneda";
-import { defaultResults } from "@/constants/defaultResults";
+import { useState, useCallback, useMemo } from "react";
 import { useCurrencies } from "@/hooks/useCurrencies";
 
 export default function Home() {
   const { currencies, isLoading, refresh } = useCurrencies();
-  const [resultadosFiltrados, setResultadosFiltrados] =
-    useState<Moneda[]>(defaultResults);
-  const [filterApplied, setFilterApplied] = useState(false);
-
-  // Update filtered results when currencies data changes
-  const monedas = useMemo(() => currencies || defaultResults, [currencies]);
-
-  useEffect(() => {
-    if (!filterApplied && Array.isArray(monedas)) {
-      setResultadosFiltrados(monedas);
-    }
-  }, [monedas, filterApplied]);
+  const [filter, setFilter] = useState("");
+  const resultadosFiltrados = useMemo(
+    () =>
+      filter
+        ? currencies.filter(({ nombre }) =>
+            nombre.toLowerCase().includes(filter),
+          )
+        : currencies,
+    [currencies, filter],
+  );
 
   const handleFilter = useCallback(
-    (filtro?: string | null) => {
-      if (!filtro) {
-        setFilterApplied(false);
-        if (Array.isArray(monedas)) {
-          setResultadosFiltrados(monedas);
-        }
-        refresh();
-      } else {
-        setFilterApplied(true);
-        if (Array.isArray(monedas)) {
-          const monedasFiltradas = monedas.filter(
-            (moneda: { nombre: string }) =>
-              moneda.nombre.toLowerCase().includes(filtro.toLowerCase()),
-          );
-          setResultadosFiltrados(monedasFiltradas);
-        }
-      }
+    (value?: string | null) => {
+      setFilter(value?.toLowerCase() ?? "");
+      if (!value) void refresh();
     },
-    [monedas, refresh],
+    [refresh],
   );
 
   return (
     <Layout onFilter={handleFilter} refreshData={refresh}>
       <CustomHead />
       <MainContainer
-        filterApplied={filterApplied}
+        filterApplied={Boolean(filter)}
         loadingData={isLoading}
         resultadosFiltrados={resultadosFiltrados}
         onFilter={handleFilter}

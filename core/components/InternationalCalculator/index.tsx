@@ -1,15 +1,14 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import {
   Box,
   Typography,
   Paper,
-  Tabs,
-  Tab,
   MenuItem,
   TextField,
   Grid,
   IconButton,
 } from "@mui/material";
+import SegmentedTabs from "../SegmentedTabs";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import { useCurrencies } from "@/hooks/useCurrencies";
 import {
@@ -20,6 +19,8 @@ import {
   convertLocalPivot,
   convertInternational,
   findLocalCurrency,
+  DEFAULT_LOCAL_SOURCE,
+  LOCAL_PESO,
 } from "@/utils/currencyConversion";
 import { format } from "numerable";
 import { es } from "numerable/locale";
@@ -32,12 +33,16 @@ interface InternationalCalculatorProps {
 }
 
 const InternationalCalculator = ({
-  initialLocalSource = "Dolar Blue",
-  initialLocalTarget = "Peso Argentino",
+  initialLocalSource = DEFAULT_LOCAL_SOURCE,
+  initialLocalTarget = LOCAL_PESO,
 }: InternationalCalculatorProps) => {
   const theme = useTheme();
   const [mode, setMode] = useState<"local" | "international">("local");
-  const { currencies: localCurrencies } = useCurrencies();
+  const {
+    currencies: localCurrencies,
+    isLoading: localLoading,
+    error: localError,
+  } = useCurrencies();
 
   // Local State
   const [localSource, setLocalSource] = useState(initialLocalSource);
@@ -54,7 +59,6 @@ const InternationalCalculator = ({
 
   // Shared State
   const [amount, setAmount] = useState<string>("");
-  const [result, setResult] = useState<number | null>(null);
   const [keyboardInset, setKeyboardInset] = useState(0);
   const amountFocused = useRef(false);
   const resultRef = useRef<HTMLDivElement>(null);
@@ -71,7 +75,7 @@ const InternationalCalculator = ({
     const inset = Math.max(
       0,
       window.innerHeight - visibleBottom,
-      unobstructedViewport.current.height - visibleBottom
+      unobstructedViewport.current.height - visibleBottom,
     );
     setKeyboardInset(inset > 100 ? inset : 0);
 
@@ -116,10 +120,6 @@ const InternationalCalculator = ({
     };
   }, [keepResultVisible]);
 
-  useEffect(() => {
-    if (amountFocused.current) keepResultVisible();
-  }, [amount, result, keepResultVisible]);
-
   // Fetch International Rates
   const {
     rates: intlRates,
@@ -139,7 +139,34 @@ const InternationalCalculator = ({
       : !intlError && !intlLoading && hasIntlRate
         ? convertInternational(numAmount, intlRate)
         : null;
-  const displayedResult = mode === "international" ? intlResult : result;
+  const localRate = (name: string) =>
+    name === LOCAL_PESO
+      ? 1
+      : findLocalCurrency(name, localCurrencies)?.promedio;
+  const sourceRate = localRate(localSource);
+  const targetRate = localRate(localTarget);
+  const validRate = (rate: number | undefined): rate is number =>
+    typeof rate === "number" && Number.isFinite(rate) && rate > 0;
+  const localResult = !hasAmount
+    ? null
+    : localSource === localTarget
+      ? numAmount
+      : validRate(sourceRate) && validRate(targetRate)
+        ? convertLocalPivot(numAmount, sourceRate, targetRate)
+        : null;
+  const localStatus =
+    hasAmount && localResult === null
+      ? localLoading
+        ? "Cargando cotización..."
+        : localError
+          ? "No se pudo cargar la cotización. Reintentá más tarde."
+          : "Cotización no disponible para este par."
+      : null;
+  const displayedResult = mode === "international" ? intlResult : localResult;
+
+  useEffect(() => {
+    if (amountFocused.current) keepResultVisible();
+  }, [amount, displayedResult, keepResultVisible]);
   const intlStatus =
     mode === "international" &&
     hasAmount &&
@@ -156,41 +183,6 @@ const InternationalCalculator = ({
     return format(val, "0,0.00", { locale: es }) + " " + symbol;
   };
 
-  const calculateLocal = useCallback(() => {
-    const numAmount = parseFloat(amount.replace(",", "."));
-    if (isNaN(numAmount) || numAmount === 0) {
-      setResult(null);
-      return;
-    }
-
-    // Keep the local conversion based on the ARS pivot.
-    let sourceRate = 1;
-    let targetRate = 1;
-    if (localSource !== "Peso Argentino") {
-      const sourceCurrency = findLocalCurrency(
-        localSource,
-        localCurrencies || []
-      );
-      sourceRate = sourceCurrency?.promedio ?? 0;
-    }
-    if (localTarget !== "Peso Argentino") {
-      const targetCurrency = findLocalCurrency(
-        localTarget,
-        localCurrencies || []
-      );
-      targetRate = targetCurrency?.promedio ?? 0;
-    }
-    if (sourceRate > 0 && targetRate > 0) {
-      setResult(convertLocalPivot(numAmount, sourceRate, targetRate));
-    } else {
-      setResult(0);
-    }
-  }, [amount, localSource, localTarget, localCurrencies]);
-
-  useEffect(() => {
-    if (mode === "local") calculateLocal();
-  }, [mode, calculateLocal]);
-
   const handleSwap = () => {
     hapticFeedback.medium();
     if (mode === "local") {
@@ -202,21 +194,30 @@ const InternationalCalculator = ({
     }
   };
 
-  const handleModeChange = (
-    _event: React.SyntheticEvent,
-    newValue: "local" | "international"
-  ) => {
+  const handleModeChange = (newValue: "local" | "international") => {
     setMode(newValue);
     setAmount("");
-    setResult(null);
   };
 
-  const localOptions = localCurrencies
-    ? [
-        { nombre: "Peso Argentino", venta: 1, compra: 1, promedio: 1 },
-        ...localCurrencies,
-      ]
-    : [];
+  const localOptions = [
+    ...new Set([
+      LOCAL_PESO,
+      ...localCurrencies.map(({ nombre }) => nombre),
+      localSource,
+      localTarget,
+    ]),
+  ];
+  const status = mode === "local" ? localStatus : intlStatus;
+  const currencyFieldStyle = {
+    width: "40%",
+    minWidth: 0,
+    "& .MuiSelect-select.MuiSelect-select.MuiSelect-select": {
+      fontSize: { xs: "0.875rem", sm: "1rem" },
+      lineHeight: 1.3,
+      whiteSpace: "normal",
+      overflowWrap: "anywhere",
+    },
+  } as const;
 
   return (
     <Paper
@@ -241,53 +242,15 @@ const InternationalCalculator = ({
           mb: keyboardOpen ? 1.5 : 4,
         }}
       >
-        <Tabs
+        <SegmentedTabs
+          label="Mercado de la calculadora"
           value={mode}
           onChange={handleModeChange}
-          variant="scrollable"
-          scrollButtons="auto"
-          sx={{
-            backgroundColor: "background.default",
-            borderRadius: "50px",
-            padding: "4px",
-            "& .MuiTabs-indicator": { display: "none" },
-          }}
-        >
-          <Tab
-            label="Mercado Local"
-            value="local"
-            sx={{
-              borderRadius: "40px",
-              color: "text.secondary",
-              zIndex: 1,
-              fontWeight: 600,
-              textTransform: "none",
-              minHeight: "40px",
-              "&.Mui-selected": {
-                backgroundColor: "background.paper",
-                color: "primary.main",
-                boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
-              },
-            }}
-          />
-          <Tab
-            label="Internacional"
-            value="international"
-            sx={{
-              borderRadius: "40px",
-              color: "text.secondary",
-              zIndex: 1,
-              fontWeight: 600,
-              textTransform: "none",
-              minHeight: "40px",
-              "&.Mui-selected": {
-                backgroundColor: "background.paper",
-                color: "primary.main",
-                boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
-              },
-            }}
-          />
-        </Tabs>
+          options={[
+            { label: "Mercado Local", value: "local" },
+            { label: "Internacional", value: "international" },
+          ]}
+        />
       </Box>
 
       <Grid container spacing={keyboardOpen ? 1.5 : 3} alignItems="center">
@@ -353,12 +316,13 @@ const InternationalCalculator = ({
                 disableUnderline: true,
                 style: { fontWeight: 600 },
               }}
-              sx={{ width: "40%" }}
+              sx={currencyFieldStyle}
+              inputProps={{ "aria-label": "Moneda de origen" }}
             >
               {mode === "local"
-                ? localOptions.map((c) => (
-                    <MenuItem key={c.nombre} value={c.nombre}>
-                      {c.nombre}
+                ? localOptions.map((name) => (
+                    <MenuItem key={name} value={name}>
+                      {name}
                     </MenuItem>
                   ))
                 : INTERNATIONAL_CURRENCIES.map((c) => (
@@ -390,13 +354,16 @@ const InternationalCalculator = ({
                 disableUnderline: true,
                 style: { fontWeight: 600, textAlign: "right" },
               }}
-              sx={{ width: "40%" }}
-              inputProps={{ style: { textAlign: "right" } }}
+              sx={currencyFieldStyle}
+              inputProps={{
+                "aria-label": "Moneda de destino",
+                style: { textAlign: "right" },
+              }}
             >
               {mode === "local"
-                ? localOptions.map((c) => (
-                    <MenuItem key={c.nombre} value={c.nombre}>
-                      {c.nombre}
+                ? localOptions.map((name) => (
+                    <MenuItem key={name} value={name}>
+                      {name}
                     </MenuItem>
                   ))
                 : INTERNATIONAL_CURRENCIES.map((c) => (
@@ -424,9 +391,9 @@ const InternationalCalculator = ({
           >
             {displayedResult !== null ? formatCurrency(displayedResult) : "---"}
           </Typography>
-          {intlStatus && (
+          {status && (
             <Typography role="status" variant="body2" color="text.secondary">
-              {intlStatus}
+              {status}
             </Typography>
           )}
           {mode === "local" && (
