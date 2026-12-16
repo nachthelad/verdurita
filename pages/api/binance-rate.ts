@@ -56,13 +56,16 @@ async function fetchBinanceAdPrice(
       shieldMerchantAds: false,
       tradedWith: false,
     },
-    { headers: { "Content-Type": "application/json" } },
+    {
+      headers: { "Content-Type": "application/json" },
+      timeout: 5000,
+    },
   );
 
   const ads: any[] = response.data?.data ?? [];
   const ad = ads.find((item) => !item.privilegeDesc);
   const price = parseFloat(ad?.adv?.price ?? "0");
-  return price || null;
+  return Number.isFinite(price) && price > 0 ? price : null;
 }
 
 export async function fetchBinancePrices(): Promise<{

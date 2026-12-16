@@ -1,38 +1,54 @@
+import { useCallback, useMemo } from "react";
 import useSWR from "swr";
 import axios from "axios";
 import { Moneda } from "@/types/moneda";
 import { defaultResults } from "@/constants/defaultResults";
+import { compareQuotes, formatBinanceQuote } from "@/utils/currencyQuotes";
 
-const fetcher = (url: string) =>
-  axios.get(url).then((res) => {
-    const data = res.data;
-    return Array.isArray(data) ? data : defaultResults;
-  });
+const fetchQuotes = async (url: string): Promise<Moneda[]> => {
+  const { data } = await axios.get<unknown>(url);
+  if (!Array.isArray(data)) throw new Error("Invalid quotes response");
+  return data;
+};
+
+const fetchBinance = async (url: string): Promise<Moneda> => {
+  const { data } = await axios.get(url);
+  const quote = data ? formatBinanceQuote(data) : undefined;
+  if (!quote) throw new Error("Invalid Binance quote");
+  return quote;
+};
+
+const swrOptions = {
+  refreshInterval: 30000,
+  revalidateOnFocus: true,
+  revalidateOnReconnect: true,
+  dedupingInterval: 5000,
+  errorRetryCount: 3,
+};
+
+const fallbackQuotes = defaultResults.filter(({ casa }) => casa !== "binance");
 
 export function useCurrencies() {
   const { data, error, isLoading, mutate } = useSWR<Moneda[]>(
-    "/api/currencies",
-    fetcher,
-    {
-      fallbackData: defaultResults, // Ensure we always have data
-      refreshInterval: 30000, // Refresh every 30 seconds
-      revalidateOnFocus: true,
-      revalidateOnReconnect: true,
-      dedupingInterval: 5000, // Dedupe requests for 5 seconds
-      errorRetryCount: 3,
-      errorRetryInterval: 1000,
-      onErrorRetry: (_err, _key, _config, revalidate, { retryCount }) => {
-        // Exponential backoff
-        const timeout = Math.pow(2, retryCount) * 1000;
-        setTimeout(() => revalidate({ retryCount }), timeout);
-      },
-    }
+    "/api/currencies?includeBinance=0",
+    fetchQuotes,
+    { ...swrOptions, fallbackData: fallbackQuotes },
+  );
+  const { data: binance, mutate: mutateBinance } = useSWR(
+    "/api/binance-rate",
+    fetchBinance,
+    swrOptions,
   );
 
-  return {
-    currencies: data,
-    isLoading,
-    error,
-    refresh: mutate,
-  };
+  const currencies = useMemo(() => {
+    const base = data ?? fallbackQuotes;
+    return binance ? [...base, binance].sort(compareQuotes) : base;
+  }, [data, binance]);
+
+  const refresh = useCallback(
+    () => Promise.allSettled([mutate(), mutateBinance()]),
+    [mutate, mutateBinance],
+  );
+
+  return { currencies, isLoading, error, refresh };
 }
