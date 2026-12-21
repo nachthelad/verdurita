@@ -1,0 +1,277 @@
+.page {
+  min-height: 100vh;
+  background: #fbf8ec;
+  color: #003d31;
+  --card: #fffef8;
+  --ink: #003d31;
+  --up: #086740;
+  --down: #a42b27;
+  padding-bottom: 24px;
+}
+.page[data-mode="dark"] {
+  background: #081e1c;
+  color: #fffef8;
+  --ink: #71d549;
+  --card: #10352e;
+  --up: #90ed95;
+  --down: #ffa794;
+}
+.header {
+  background: #003d31;
+  color: #fffbe8;
+}
+.main,
+.bar {
+  width: min(1100px, 92%);
+  margin: auto;
+}
+.main {
+  margin-bottom: 35px;
+}
+.bar,
+.bar h1,
+.filters,
+.toolbar,
+.name,
+.prices,
+.trend,
+.tools {
+  display: flex;
+  align-items: center;
+}
+.toolbar,
+.bar,
+.prices,
+.trend {
+  justify-content: space-between;
+}
+.bar {
+  height: 80px;
+}
+.bar h1 {
+  font: italic 900 36px Arial;
+  letter-spacing: -2px;
+  gap: 9px;
+  margin: 0;
+}
+.bar img {
+  border: 2px solid #71d549;
+  border-radius: 44% 10%;
+}
+.page button,
+.filters button {
+  cursor: pointer;
+  color: inherit;
+  background: none;
+  border: none;
+  font: inherit;
+  padding: 0;
+}
+.page .tools button {
+  padding: 8px;
+}
+.filters {
+  gap: 4px;
+  margin: 24px 0;
+}
+.filters button,
+.page .calc {
+  border-radius: 32px 8px;
+  padding: 12px 19px;
+  font-size: 14px;
+}
+.filters button[aria-pressed="true"] {
+  background: #003d31;
+  color: white;
+}
+[data-mode="dark"] .filters button[aria-pressed="true"],
+.page .calc {
+  background: #ffcb39;
+  color: #003d31;
+  font-weight: 700;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.card {
+  position: relative;
+  border: 2px solid var(--ink);
+  background: var(--card);
+  border-radius: 48px 12px;
+  box-shadow: 0 4px var(--ink);
+  padding: 24px 26px;
+  transition: transform 0.16s;
+}
+.card[data-active="true"] {
+  background: #ffcb39;
+  color: #003d31;
+  --ink: #003d31;
+  --up: #003d31;
+  --down: #80201a;
+}
+.page .body {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+.name {
+  font: italic 900 24px Arial;
+  letter-spacing: -1px;
+  gap: 10px;
+  padding-right: 30px;
+  min-height: 32px;
+}
+.name:before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 22px;
+  border-radius: 95% 0;
+  background: #71d549;
+  border: 1.5px solid #003d31;
+}
+.card:nth-child(3n) .name:before {
+  background: #ffcb39;
+}
+.prices {
+  margin-top: 22px;
+}
+.prices span:last-child {
+  text-align: right;
+}
+.prices small {
+  font-size: 13px;
+  display: block;
+  margin-bottom: 5px;
+  opacity: 0.82;
+}
+.prices b {
+  font: 900 clamp(20px, 2.1vw, 28px) Arial;
+  letter-spacing: -1px;
+}
+.prices i {
+  font: normal 0.65em Arial;
+}
+.page .trend {
+  margin-top: 18px;
+  width: 100%;
+  color: var(--up);
+  font: bold 14px Arial;
+}
+.page .trend[data-down="true"] {
+  color: var(--down);
+}
+.page .star {
+  position: absolute;
+  right: 14px;
+  top: 16px;
+  width: 44px;
+  height: 44px;
+  text-decoration: none;
+  display: grid;
+  place-items: center;
+}
+.star svg {
+  width: 25px;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  fill: none;
+}
+.star[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+@media (hover: hover) {
+  .star:hover svg {
+    fill: currentColor;
+  }
+  .star[aria-pressed="true"]:hover svg {
+    fill: none;
+  }
+  .filters button:hover,
+  .calc:hover,
+  .tools button:hover {
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+  .trend:hover span {
+    text-decoration: underline;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card:hover {
+    transform: translateY(-2px);
+  }
+}
+@media (max-width: 980px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .prices b {
+    font-size: 24px;
+  }
+}
+@media (max-width: 700px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+  .bar {
+    height: 66px;
+  }
+  .bar h1 {
+    font-size: 26px;
+  }
+  .bar img {
+    width: 34px;
+    height: 34px;
+  }
+  .page .calc {
+    font-size: 13px;
+    padding: 12px 14px;
+  }
+  .card {
+    padding: 16px 22px;
+  }
+  .page .star {
+    top: 10px;
+    right: 12px;
+  }
+  .prices,
+  .page .trend {
+    margin-top: 12px;
+  }
+  .prices b {
+    font-size: clamp(20px, 6.8vw, 26px);
+  }
+  .filters {
+    margin: 12px 0;
+    gap: 0;
+  }
+  .filters button {
+    padding: 11px 8px;
+    font-size: 13px;
+  }
+  .page .tools button {
+    padding: 6px;
+  }
+  .toolbar {
+    flex-wrap: wrap;
+  }
+  .name {
+    font-size: 22px;
+  }
+}
+@media (max-width: 390px) {
+  .toolbar .filters button {
+    padding: 11px 5px;
+    font-size: 12px;
+  }
+  .page .tools button {
+    padding: 4px;
+  }
+  .toolbar {
+    margin-bottom: 6px;
+  }
+}

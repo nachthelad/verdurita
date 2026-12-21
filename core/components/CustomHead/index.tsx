@@ -15,7 +15,7 @@ const CustomHead: React.FC<CustomHeadProps> = ({
   title = "verdurita",
   description = "Cotizaciones en tiempo real",
   keywords = "currency, exchange, rates, Argentina, USD, Real, inflacion, finanzas, economia, verdurita, tipo de cambio",
-  imageUrl = "@/public/logo.png",
+  imageUrl = "https://verdurita.com.ar/icon-512x512.png",
   url = SITE_CONFIG.URL,
 }) => (
   <>

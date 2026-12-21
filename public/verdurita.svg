@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" role="img" aria-label="Verdurita" viewBox="0 0 128 128">
+  <path fill="#003D31" d="M0 54Q0 0 60 0H118Q128 0 128 10V74Q128 128 68 128H10Q0 128 0 118Z"/>
+  <g fill="#71D549">
+    <path id="leaf" d="M9 101Q3 48 37 35Q25 51 26 71L16 82L28 77Q25 91 9 101Z"/>
+    <use href="#leaf" transform="rotate(180 64 64)"/>
+  </g>
+  <g fill="#FFCB39" transform="translate(5 3) scale(.92 .95) skewX(-10) translate(11 0)">
+    <path d="M56 12H72V25Q86 26 96 36L84 50Q75 42 63 42C51 42 49 51 61 54L75 58C105 66 100 98 72 103V116H56V103Q39 100 30 90L43 76Q54 86 66 86C79 86 79 77 69 74L54 70C25 62 29 31 56 25Z"/>
+  </g>
+</svg>
