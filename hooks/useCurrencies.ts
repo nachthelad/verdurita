@@ -28,11 +28,14 @@ const swrOptions = {
 
 const fallbackQuotes = defaultResults.filter(({ casa }) => casa !== "binance");
 
-export function useCurrencies() {
+export function useCurrencies(initialQuotes?: Moneda[]) {
   const { data, error, isLoading, mutate } = useSWR<Moneda[]>(
     "/api/currencies?includeBinance=0",
     fetchQuotes,
-    { ...swrOptions, fallbackData: fallbackQuotes },
+    {
+      ...swrOptions,
+      fallbackData: initialQuotes?.length ? initialQuotes : fallbackQuotes,
+    },
   );
   const { data: binance, mutate: mutateBinance } = useSWR(
     "/api/binance-rate",

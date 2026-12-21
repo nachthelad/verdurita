@@ -17,6 +17,7 @@ import { DEFAULT_LOCAL_SOURCE } from "@/utils/currencyConversion";
 import { History, argentinaDay, series } from "@/utils/quoteHistory";
 import { Moneda } from "@/types/moneda";
 import Trend from "./Trend";
+import GuideLinks from "./GuideLinks";
 import s from "./home.module.css";
 
 const price = new Intl.NumberFormat("es-AR", {
@@ -104,6 +105,10 @@ export default function MainContainer({
               priority
             />
             verdurita
+            <span className={s.context}>
+              {" "}
+              — Dólar, euro y real hoy en Argentina
+            </span>
           </h1>
           <button
             className={s.calc}
@@ -212,6 +217,25 @@ export default function MainContainer({
               : "No hay cotizaciones visibles. Podés mostrarlas desde Organizar cotizaciones."}
           </p>
         )}
+        <GuideLinks />
+        <details>
+          <summary>¿Cómo leer las cotizaciones?</summary>
+          <p>
+            Los precios están en pesos argentinos por unidad. Si vendés moneda
+            extranjera, mirá la compra. Si querés comprar, mirá la venta. Tocá
+            una tarjeta para calcular otro monto.
+          </p>
+          <p>
+            La variación diaria compara la venta actual con el último día
+            disponible. El gráfico muestra la última semana. Tocá el gráfico
+            para cambiar de período.
+          </p>
+          <p>
+            Fuentes: DolarApi para dólar y real, Bluelytics para euro, Binance
+            P2P para USDT y ArgentinaDatos para el historial. Los precios son
+            orientativos.
+          </p>
+        </details>
         <QuoteOrganizer
           open={organizerOpen}
           isMobile={isMobile}

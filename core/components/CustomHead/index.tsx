@@ -6,16 +6,14 @@ import { ADSENSE_CONFIG, SITE_CONFIG } from "@/constants";
 type CustomHeadProps = {
   title?: string;
   description?: string;
-  keywords?: string;
   imageUrl?: string;
   url?: string;
 };
 
 const CustomHead: React.FC<CustomHeadProps> = ({
-  title = "verdurita",
-  description = "Cotizaciones en tiempo real",
-  keywords = "currency, exchange, rates, Argentina, USD, Real, inflacion, finanzas, economia, verdurita, tipo de cambio",
-  imageUrl = "https://verdurita.com.ar/icon-512x512.png",
+  title = "Dólar hoy en Argentina: blue, oficial, MEP, euro y real | Verdurita",
+  description = "Compará la compra y venta del dólar blue, oficial, tarjeta, MEP y cripto en pesos argentinos. Consultá el euro y el real, mirá gráficos y calculá conversiones.",
+  imageUrl = SITE_CONFIG.URL + "icon-512x512.png",
   url = SITE_CONFIG.URL,
 }) => (
   <>
@@ -24,8 +22,22 @@ const CustomHead: React.FC<CustomHeadProps> = ({
       <meta charSet="UTF-8" />
       <meta name="description" content={description} />
       <meta name="viewport" content="width=device-width, initial-scale=1" />
-      <meta name="keywords" content={keywords} />
-      <meta name="robots" content="index,follow" />
+      <link rel="canonical" href={url} />
+      <meta name="robots" content="index,follow,max-image-preview:large" />
+      <meta name="twitter:card" content="summary" />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": url === SITE_CONFIG.URL ? "WebSite" : "WebPage",
+            name: url === SITE_CONFIG.URL ? "Verdurita" : title,
+            url,
+            description,
+            inLanguage: "es-AR",
+          }).replace(/</g, "\\u003c"),
+        }}
+      />
       <meta name="geo.region" content="AR" />
       <meta name="geo.placename" content="Argentina" />
       <meta name="language" content="ES" />

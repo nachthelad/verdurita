@@ -160,6 +160,49 @@
   color: var(--up);
   font: bold 14px Arial;
 }
+.trendPreview {
+  display: grid;
+  place-items: center;
+  width: 110px;
+  height: 32px;
+}
+.trendPreview > * {
+  grid-area: 1 / 1;
+}
+.trendPreview > span {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trendPreview > svg {
+    animation: showChart 15s ease-in-out infinite;
+  }
+  .trendPreview > span {
+    animation: showHint 15s ease-in-out infinite;
+  }
+}
+@keyframes showChart {
+  0%,
+  80%,
+  100% {
+    opacity: 1;
+  }
+  83.333%,
+  96.667% {
+    opacity: 0;
+  }
+}
+@keyframes showHint {
+  0%,
+  81.333%,
+  98.667%,
+  100% {
+    opacity: 0;
+  }
+  84.667%,
+  95.333% {
+    opacity: 1;
+  }
+}
 .page .trend[data-down="true"] {
   color: var(--down);
 }
@@ -274,4 +317,76 @@
   .toolbar {
     margin-bottom: 6px;
   }
+}
+.guides {
+  border-top: 1px solid currentColor;
+  margin-top: 36px;
+  padding-top: 16px;
+}
+.guides a,
+.guide a,
+.bar a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+.guides a {
+  display: inline-block;
+  padding: 10px 18px 10px 0;
+}
+.guide {
+  width: min(740px, 92%);
+  margin: 32px auto;
+}
+.guide h1,
+.back {
+  font: italic 900 clamp(22px, 5vw, 36px) Arial;
+  letter-spacing: -1px;
+}
+.bar a {
+  text-decoration: none;
+}
+.guide h2,
+.guides h2 {
+  font: bold 21px Arial;
+  margin: 24px 0 8px;
+}
+.guide table {
+  width: 100%;
+  border: 2px solid var(--ink);
+  border-radius: 22px 8px;
+  background: var(--card);
+  border-spacing: 0;
+  overflow: hidden;
+  font-size: clamp(12px, 3.5vw, 17px);
+  font-variant-numeric: tabular-nums;
+}
+.guide th,
+.guide td {
+  padding: 12px clamp(4px, 1.5vw, 16px);
+  text-align: right;
+}
+.guide th:first-child {
+  text-align: left;
+}
+.guide thead {
+  color: #003d31;
+  background: #ffcb39;
+}
+.guide tbody tr + tr > * {
+  border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+.context {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.main details {
+  margin-top: 14px;
+  max-width: 72ch;
+}
+.main summary {
+  cursor: pointer;
+  font-weight: bold;
 }

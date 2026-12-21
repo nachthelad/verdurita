@@ -74,12 +74,15 @@ export default function Trend({
         className={styles.trend}
         data-down={variation < 0}
         onClick={() => setOpen(true)}
-        aria-label={`Historial de ${name}, venta ${label} respecto al ${date(previous)}`}
+        aria-label={`Historial de ${name}. Venta ${label} respecto al ${date(previous)}. Ver más`}
       >
         <span>
-          {variation > 0 ? "↗" : variation < 0 ? "↘" : "→"} {label}
+          {variation > 0 ? "↗" : variation < 0 ? "↘" : "→"} {label} diario
         </span>
-        <Chart points={week} />
+        <span className={styles.trendPreview} aria-hidden="true">
+          <Chart points={week} />
+          <span>Ver más</span>
+        </span>
       </button>
       <Dialog
         open={open}
