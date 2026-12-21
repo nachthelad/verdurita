@@ -1,3 +1,7 @@
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   color: rgb(var(--foreground-rgb));
   background-color: #f4f6f8;
