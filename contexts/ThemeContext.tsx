@@ -31,7 +31,7 @@ interface ThemeModeProviderProps {
 }
 
 export const ThemeModeProvider = ({ children }: ThemeModeProviderProps) => {
-  const [mode, setMode] = useState<ThemeMode>("dark");
+  const [mode, setMode] = useState<ThemeMode>("light");
 
   useEffect(() => {
     // Load theme preference from localStorage

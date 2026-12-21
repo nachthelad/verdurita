@@ -13,23 +13,23 @@ const baseTheme: ThemeOptions = {
   },
   palette: {
     primary: {
-      main: "#1E3A2F", // Deep Forest Green - Modern & Premium
+      main: "#003D31", // Deep Forest Green - Modern & Premium
       light: "#3E6B58",
       dark: "#0F261C",
       contrastText: "#FFFFFF",
     },
     secondary: {
-      main: "#8FB339", // Vibrant Fresh Green for accents
+      main: "#71d549", // Vibrant Fresh Green for accents
       light: "#B8D66A",
       dark: "#6A8C21",
       contrastText: "#1A1A1A",
     },
     background: {
-      default: "#F4F6F8", // Modern Soft Gray
-      paper: "#FFFFFF",
+      default: "#FBF8EC", // Modern Soft Gray
+      paper: "#fffef8",
     },
     text: {
-      primary: "#1A2027", // Soft Black
+      primary: "#003D31", // Soft Black
       secondary: "#5E6C7C", // Cool Gray
     },
     error: {
@@ -115,14 +115,14 @@ export const darkTheme = createTheme({
   palette: {
     mode: "dark",
     primary: {
-      main: "#8FB339", // Lighter green for dark mode
+      main: "#71d549", // Lighter green for dark mode
       light: "#B8D66A",
       dark: "#6A8C21",
       contrastText: "#000000",
     },
     background: {
-      default: "#121212",
-      paper: "#1E1E1E",
+      default: "#081e1c",
+      paper: "#10352e",
     },
     text: {
       primary: "#FFFFFF",

@@ -58,3 +58,13 @@ it("honors the source selected from a quote card", () => {
   typeAmount("10");
   expect(screen.getByText("20.000,00")).toBeInTheDocument();
 });
+it("compares the same amount and lets the user pick a target",()=>{
+mockCurrencies=[blue,euro]
+mockIsLoading=false
+render(<InternationalCalculator/>)
+typeAmount("100")
+fireEvent.click(screen.getByRole("button",{name:"Comparar con todas las monedas"}))
+fireEvent.click(screen.getByRole("button",{name:/Euro Blue.*85,00/}))
+expect(selectors()[1]).toHaveTextContent("Euro Blue")
+expect(screen.getByText("85,00")).toBeInTheDocument()
+})
